@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390, initial-scale=1">
+<title>Lopi · 미션 마침</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Stack+Sans+Notch:wght@200..700&display=swap">
+<style>
+html,body{margin:0;min-height:100%;background:#090909}
+body{display:flex;justify-content:center}
+.soon-toast{position:absolute;left:20px;right:20px;top:64px;z-index:20;padding:12px 14px;background:#2A2725;border-radius:10px;box-shadow:0 10px 24px rgba(0,0,0,.5);color:#F5F2EC;font-size:12px;line-height:1.45;opacity:0;transform:translateY(-6px);transition:opacity .2s,transform .2s;pointer-events:none}
+.soon-toast.on{opacity:1;transform:none}
+
+body{margin:0;background:#090909}
+a{color:#F5F2EC}a:hover{color:#FFFFFF}
+.dot{display:inline-block;width:6px;height:6px;margin-right:6px;border-radius:50%;background:#F374C1;vertical-align:1px}
+.lab{margin:0 0 6px;font-size:11px;font-weight:700;color:#B9B3AC}
+.tag{display:inline-block;padding:5px 10px;font-size:11px;font-weight:600;border-radius:999px}
+.btn2{display:grid;place-items:center;height:48px;border:0;background:none;box-shadow:inset 0 0 0 1px #5a5552;border-radius:8px;color:#F5F2EC;font:inherit;font-size:13px;font-weight:600;text-decoration:none;cursor:pointer}
+.btn1{display:grid;place-items:center;height:48px;background:#FF2E2E;color:#090909;font-size:14px;font-weight:800;text-decoration:none;border-radius:8px}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;font-size:10px;font-weight:600;color:#8A847E}
+.wk i{display:block;height:8px;margin-bottom:6px;border-radius:2px;background:#2A2725}
+.wk i.f{background:#F5F2EC}
+.wk b{color:#F5F2EC}
+</style>
+</head>
+<body>
+<div data-frame style="position: relative; width: 390px; height: 844px; overflow: hidden; background: #090909; color: #F5F2EC; font-family: Pretendard, 'Apple SD Gothic Neo', system-ui, sans-serif">
+  <header style="display: flex; align-items: center; justify-content: flex-end; height: 56px; padding: 0 20px">
+    <a href="01-home.html" aria-label="닫기" style="display: grid; place-items: center; width: 44px; height: 44px; margin-right: -12px; text-decoration: none; font-size: 18px">✕</a>
+  </header>
+
+  <main style="padding: 0 20px; display: flex; flex-direction: column; gap: 14px">
+        <section style="padding: 22px 18px 18px; background: #F3EEE5; color: #090909; border-radius: 10px">
+      <p style="margin: 0; display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: #4A4440"><span>오늘 미션 끝</span><span>회의에서 반대 의견 · 정중한</span></p>
+      <p style="margin: 18px 0 16px; font-size: 22px; font-weight: 600; line-height: 1.4; letter-spacing: -0.02em">"I'm a bit worried about Friday."</p>
+      <div style="display: grid; grid-template-columns: 64px 1fr; gap: 8px 10px; padding-top: 14px; border-top: 1px solid #D9D2C6; font-size: 12px; line-height: 1.5">
+        <span style="justify-self: start; padding: 2px 8px; font-size: 11px; font-weight: 700; box-shadow: inset 0 0 0 1px #090909; border-radius: 999px">잘된 점</span>
+        <span>우려를 한 번만 말하고 이유를 붙였어요</span>
+        <span style="font-size: 11px; font-weight: 700; color: #4A4440; padding-top: 1px">바뀐 것</span>
+        <span>I think + maybe 두 번 → 한 번으로</span>
+      </div>
+    </section>
+
+
+  </main>
+
+  <div role="status" style="position: absolute; left: 20px; right: 20px; bottom: 96px; z-index: 6; display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: #2A2725; border-radius: 10px; box-shadow: 0 10px 24px rgba(0,0,0,.5); font-size: 12px; line-height: 1.45"><span aria-hidden="true" style="flex-shrink: 0; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px #F374C1; font-size: 11px; font-weight: 800">3</span><span><b>복습에 추가됐어요</b> <span style="color: #B9B3AC">· be worried about · ship one first</span></span></div>
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 20px 28px; display: grid; grid-template-columns: 1fr 2fr; gap: 8px">
+    <a class="btn2" href="#" data-soon>성장 기록</a>
+    <a class="btn1" href="01-home.html">홈으로</a>
+  </div>
+</div>
+
+<script>
+(function(){
+  var frame=document.querySelector('[data-frame]');
+  var t=document.createElement('div');t.className='soon-toast';t.setAttribute('role','status');
+  t.textContent='프로토타입에서는 아직 열리지 않아요';frame.appendChild(t);
+  var timer;
+  document.addEventListener('click',function(e){
+    var a=e.target.closest('[data-soon]');if(!a)return;
+    e.preventDefault();t.classList.add('on');clearTimeout(timer);
+    timer=setTimeout(function(){t.classList.remove('on')},1600);
+  });
+})();
+</script>
+</body>
+</html>

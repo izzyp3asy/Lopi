@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lopi · 프로토타입</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#141312;color:#F5F2EC;font-family:Pretendard,'Apple SD Gothic Neo',system-ui,sans-serif}
+  .wrap{display:flex;gap:56px;align-items:center;justify-content:center;min-height:100%;padding:40px 24px}
+  aside{width:240px}
+  .logo{margin:0 0 6px;font-size:26px;font-weight:700;letter-spacing:-0.03em}
+  .logo span{color:#FF2E2E}
+  .sub{margin:0 0 28px;font-size:13px;line-height:1.55;color:#B9B3AC}
+  ol{margin:0;padding:0;list-style:none;counter-reset:s}
+  ol a{display:grid;grid-template-columns:28px 1fr;align-items:center;min-height:44px;padding:0 12px;border-radius:8px;color:#B9B3AC;font-size:14px;font-weight:600;text-decoration:none;counter-increment:s}
+  ol a::before{content:"0" counter(s);font-size:11px;font-weight:800;color:#8A847E;font-feature-settings:"tnum"}
+  ol a:hover{color:#F5F2EC;background:#1F1D1C}
+  ol a[aria-current]{color:#F5F2EC;background:#2A2725}
+  .note{margin:28px 0 0;font-size:11px;line-height:1.6;color:#8A847E}
+  .phone{flex-shrink:0;width:390px;height:844px;border-radius:44px;overflow:hidden;box-shadow:0 0 0 10px #000,0 0 0 11px #2A2725,0 30px 80px rgba(0,0,0,.6)}
+  iframe{display:block;width:390px;height:844px;border:0}
+  @media (max-width:720px){
+    .wrap{display:block;padding:0}
+    aside{display:none}
+    .phone{width:100%;height:100vh;border-radius:0;box-shadow:none}
+    iframe{width:100%;height:100%}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <aside>
+    <p class="logo">Lopi<span>.</span></p>
+    <p class="sub">오늘의 미션 한 번을 처음부터 끝까지 눌러 볼 수 있는 프로토타입이에요.</p>
+    <ol id="steps">
+      <li><a href="screens/01-home.html" target="phone">홈</a></li>
+      <li><a href="screens/02-mission-brief.html" target="phone">미션 안내</a></li>
+      <li><a href="screens/03-answer.html" target="phone">답하기</a></li>
+      <li><a href="screens/04-rewrite.html" target="phone">다듬기</a></li>
+      <li><a href="screens/05-done.html" target="phone">미션 마침</a></li>
+    </ol>
+    <p class="note">화면 속 버튼으로도 넘어가요. 흐름 밖의 메뉴는 아직 열리지 않아요. 피드백 내용은 예시 문장이에요.</p>
+  </aside>
+  <div class="phone"><iframe name="phone" id="phone" src="screens/01-home.html" title="Lopi 앱 화면"></iframe></div>
+</div>
+<script>
+  var f=document.getElementById('phone'),links=document.querySelectorAll('#steps a');
+  f.addEventListener('load',function(){
+    var p;try{p=f.contentWindow.location.pathname}catch(e){return}
+    links.forEach(function(a){
+      if(p.endsWith(a.getAttribute('href').split('/').pop()))a.setAttribute('aria-current','step');
+      else a.removeAttribute('aria-current');
+    });
+  });
+</script>
+</body>
+</html>

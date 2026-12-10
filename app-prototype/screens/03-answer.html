@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390, initial-scale=1">
+<title>Lopi · 답하기</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Stack+Sans+Notch:wght@200..700&display=swap">
+<style>
+html,body{margin:0;min-height:100%;background:#090909}
+body{display:flex;justify-content:center}
+.soon-toast{position:absolute;left:20px;right:20px;top:64px;z-index:20;padding:12px 14px;background:#2A2725;border-radius:10px;box-shadow:0 10px 24px rgba(0,0,0,.5);color:#F5F2EC;font-size:12px;line-height:1.45;opacity:0;transform:translateY(-6px);transition:opacity .2s,transform .2s;pointer-events:none}
+.soon-toast.on{opacity:1;transform:none}
+
+body{margin:0;background:#090909}
+a{color:#F5F2EC}a:hover{color:#FFFFFF}
+.dot{display:inline-block;width:6px;height:6px;margin-right:6px;border-radius:50%;background:#F374C1;vertical-align:1px}
+.lab{margin:0 0 6px;font-size:11px;font-weight:700;color:#B9B3AC}
+.tag{display:inline-block;padding:5px 10px;font-size:11px;font-weight:600;border-radius:999px}
+.btn2{display:grid;place-items:center;height:48px;border:0;background:none;box-shadow:inset 0 0 0 1px #5a5552;border-radius:8px;color:#F5F2EC;font:inherit;font-size:13px;font-weight:600;text-decoration:none;cursor:pointer}
+.btn1{display:grid;place-items:center;height:48px;background:#FF2E2E;color:#090909;font-size:14px;font-weight:800;text-decoration:none;border-radius:8px}
+textarea::placeholder{color:#8A847E}
+textarea:focus{outline:none;box-shadow:inset 0 0 0 1.5px #F5F2EC}
+details summary{cursor:pointer;list-style:none}details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div data-frame style="position: relative; width: 390px; height: 844px; overflow: hidden; background: #090909; color: #F5F2EC; font-family: Pretendard, 'Apple SD Gothic Neo', system-ui, sans-serif">
+  <header style="display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 20px">
+    <a href="02-mission-brief.html" aria-label="뒤로" style="display: grid; place-items: center; width: 44px; height: 44px; margin-left: -12px; text-decoration: none; font-size: 18px">←</a>
+    <h1 style="margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -0.02em">글 답변</h1>
+    <span style="min-width: 32px; text-align: right; font-size: 12px; font-weight: 600; color: #B9B3AC"></span>
+  </header>
+
+  <main style="padding: 4px 20px 0; display: flex; flex-direction: column; gap: 12px">
+    <details style="background: #151515; border-radius: 10px">
+      <summary style="display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; min-height: 52px; padding: 0 14px">
+        <span style="font-size: 12px; line-height: 1.4"><span style="font-size: 11px; color: #B9B3AC">상황</span><br><b>팀 리드에게 금요일 일정 반대하기</b></span>
+        <span class="tag" style="padding: 4px 9px; box-shadow: inset 0 0 0 1px #5A5552">정중한</span>
+        <span style="color: #B9B3AC; font-size: 12px">▾</span>
+      </summary>
+    </details>
+
+
+    <section>
+      <label for="ans" style="display: flex; justify-content: space-between; margin: 0 0 8px; font-size: 13px; font-weight: 700">내 답변 <span style="font-size: 11px; font-weight: 500; color: #8A847E">2문장</span></label>
+      <textarea id="ans" rows="7" style="width: 100%; box-sizing: border-box; padding: 14px; border: 0; background: #151515; border-radius: 10px; color: #F5F2EC; font: inherit; font-size: 15px; line-height: 1.6; resize: none; box-shadow: inset 0 0 0 1.5px #F5F2EC">I think maybe it's too much for Friday. I think we need more time.</textarea>
+    </section>
+  </main>
+
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 20px 28px; border-top: 1px solid #2a2725; background: #090909">
+    <a class="btn1" href="04-rewrite.html">피드백 받기</a>
+  </div>
+</div>
+
+<script>
+(function(){
+  var frame=document.querySelector('[data-frame]');
+  var t=document.createElement('div');t.className='soon-toast';t.setAttribute('role','status');
+  t.textContent='프로토타입에서는 아직 열리지 않아요';frame.appendChild(t);
+  var timer;
+  document.addEventListener('click',function(e){
+    var a=e.target.closest('[data-soon]');if(!a)return;
+    e.preventDefault();t.classList.add('on');clearTimeout(timer);
+    timer=setTimeout(function(){t.classList.remove('on')},1600);
+  });
+})();
+</script>
+</body>
+</html>

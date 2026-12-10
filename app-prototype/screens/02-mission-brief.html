@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390, initial-scale=1">
+<title>Lopi · 미션 안내</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Stack+Sans+Notch:wght@200..700&display=swap">
+<style>
+html,body{margin:0;min-height:100%;background:#090909}
+body{display:flex;justify-content:center}
+.soon-toast{position:absolute;left:20px;right:20px;top:64px;z-index:20;padding:12px 14px;background:#2A2725;border-radius:10px;box-shadow:0 10px 24px rgba(0,0,0,.5);color:#F5F2EC;font-size:12px;line-height:1.45;opacity:0;transform:translateY(-6px);transition:opacity .2s,transform .2s;pointer-events:none}
+.soon-toast.on{opacity:1;transform:none}
+
+body{margin:0;background:#090909}
+a{color:#F5F2EC}a:hover{color:#FFFFFF}
+.dot{display:inline-block;width:6px;height:6px;margin-right:6px;border-radius:50%;background:#F374C1;vertical-align:1px}
+.lab{margin:0 0 6px;font-size:11px;font-weight:700;color:#B9B3AC}
+.tag{display:inline-block;padding:5px 10px;font-size:11px;font-weight:600;border-radius:999px}
+.btn2{display:grid;place-items:center;height:48px;border:0;background:none;box-shadow:inset 0 0 0 1px #5a5552;border-radius:8px;color:#F5F2EC;font:inherit;font-size:13px;font-weight:600;text-decoration:none;cursor:pointer}
+.btn1{display:grid;place-items:center;height:48px;background:#FF2E2E;color:#090909;font-size:14px;font-weight:800;text-decoration:none;border-radius:8px}
+.tone{display:grid;grid-template-columns:18px 1fr;gap:4px 10px;align-items:center;min-height:44px;padding:8px 12px;border-radius:10px;font-size:12px;line-height:1.45}
+.tone b{font-size:13px;font-weight:700}
+.tone>span:not(.radio){grid-column:2;color:#B9B3AC}
+.tone[aria-checked=true]{background:#2A2725;box-shadow:inset 0 0 0 1.5px #B9B3AC}
+.radio{width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #8A847E}
+.tone[aria-checked=true] .radio{box-shadow:inset 0 0 0 4px #F5F2EC}
+details summary{cursor:pointer;list-style:none}details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div data-frame style="position: relative; width: 390px; height: 844px; overflow: hidden; background: #090909; color: #F5F2EC; font-family: Pretendard, 'Apple SD Gothic Neo', system-ui, sans-serif">
+  <header style="display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 20px">
+    <a href="01-home.html" aria-label="뒤로" style="display: grid; place-items: center; width: 44px; height: 44px; margin-left: -12px; text-decoration: none; font-size: 18px">←</a>
+    <h1 style="margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -0.02em">오늘의 미션</h1>
+    <span style="min-width: 32px; text-align: right; font-size: 12px; font-weight: 600; color: #B9B3AC">10분</span>
+  </header>
+
+  <main style="padding: 4px 20px 0; display: flex; flex-direction: column; gap: 12px">
+    <p style="margin: 0; font-size: 11px; font-weight: 600; color: #B9B3AC">일과 전문성 · 회의에서 반대 의견</p>
+
+    <section style="padding: 4px 2px 6px">
+      <p class="lab" style="margin: 0 0 8px">오늘의 목표</p>
+      <p style="margin: 0; font-size: 20px; font-weight: 700; line-height: 1.32; letter-spacing: -0.02em">Agree on the goal,<br>question the timeline.</p>
+      <p style="margin: 6px 0 0; font-size: 13px; line-height: 1.55; color: #D9D4CD">목표에는 동의하고, 일정에만 이의를 말해요.</p>
+      <p style="margin: 10px 0 0; font-size: 12px; line-height: 1.5; color: #B9B3AC"><i class="dot"></i>지난번에 이어서 · 이유는 한 가지로 구체적으로</p>
+    </section>
+
+    <section style="padding: 18px 16px 16px; background: #F3EEE5; color: #090909; border-radius: 10px">
+      <p style="margin: 0 0 8px; font-size: 11px; font-weight: 700; color: #4A4440">상황</p>
+      <p style="margin: 0 0 14px; font-size: 15px; font-weight: 600; line-height: 1.5; letter-spacing: -0.01em">리드가 금요일까지 기능 세 개를 모두 내자고 해요. 일정이 빠듯하다는 의견을 말해 보세요.</p>
+      <div style="display: flex; flex-wrap: wrap; gap: 6px">
+        <span class="tag" style="background: #090909; color: #F3EEE5">나 · 프로젝트 담당자</span>
+        <span class="tag" style="background: #090909; color: #F3EEE5">상대 · 팀 리드</span>
+        <span class="tag" style="background: #090909; color: #F3EEE5">회의 채팅</span>
+      </div>
+    </section>
+
+    <section style="padding: 14px 16px; background: #151515; border-radius: 10px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline">
+        <p class="lab" style="margin: 0">추천 톤</p>
+        <p style="margin: 0; font-size: 11px; color: #8A847E">상대 · 상황을 보고 정했어요</p>
+      </div>
+      <p style="margin: 6px 0 2px; font-size: 20px; font-weight: 700; letter-spacing: -0.02em">정중한</p>
+      <p style="margin: 0; font-size: 12px; line-height: 1.5; color: #B9B3AC">결정하는 사람에게 반대할 때는, 먼저 받아들이고 이유를 붙이는 쪽이 덜 부딪혀요</p>
+      <details style="margin-top: 12px; border-top: 1px solid #2a2725">
+        <summary style="display: flex; justify-content: space-between; align-items: center; min-height: 40px; font-size: 12px; font-weight: 700">다른 말투와 비교<span style="color: #B9B3AC">▾</span></summary>
+        <div role="radiogroup" aria-label="톤" style="display: flex; flex-direction: column; gap: 4px">
+          <div class="tone" role="radio" aria-checked="false"><span class="radio"></span><b>친근한</b><span>가까운 동료끼리, 짧고 가볍게</span></div>
+          <div class="tone" role="radio" aria-checked="false"><span class="radio"></span><b>중립적인</b><span>보통 업무 대화, 사실 위주로</span></div>
+          <div class="tone" role="radio" aria-checked="true"><span class="radio"></span><b>정중한 <span style="font-size: 11px; font-weight: 500; color: #B9B3AC">· 추천</span></b><span>결정권자에게, 부드럽게 시작</span></div>
+        </div>
+      </details>
+    </section>
+
+  </main>
+
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 20px 28px; border-top: 1px solid #2a2725; background: #090909">
+    <a class="btn1" href="03-answer.html">답변 쓰기</a>
+  </div>
+</div>
+
+<script>
+(function(){
+  var frame=document.querySelector('[data-frame]');
+  var t=document.createElement('div');t.className='soon-toast';t.setAttribute('role','status');
+  t.textContent='프로토타입에서는 아직 열리지 않아요';frame.appendChild(t);
+  var timer;
+  document.addEventListener('click',function(e){
+    var a=e.target.closest('[data-soon]');if(!a)return;
+    e.preventDefault();t.classList.add('on');clearTimeout(timer);
+    timer=setTimeout(function(){t.classList.remove('on')},1600);
+  });
+})();
+</script>
+</body>
+</html>

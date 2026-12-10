@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390, initial-scale=1">
+<title>Lopi · 홈</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Stack+Sans+Notch:wght@200..700&display=swap">
+<style>
+html,body{margin:0;min-height:100%;background:#090909}
+body{display:flex;justify-content:center}
+.soon-toast{position:absolute;left:20px;right:20px;top:64px;z-index:20;padding:12px 14px;background:#2A2725;border-radius:10px;box-shadow:0 10px 24px rgba(0,0,0,.5);color:#F5F2EC;font-size:12px;line-height:1.45;opacity:0;transform:translateY(-6px);transition:opacity .2s,transform .2s;pointer-events:none}
+.soon-toast.on{opacity:1;transform:none}
+
+body{margin:0;background:#090909}
+a{color:#F5F2EC}a:hover{color:#FFFFFF}
+.dot{display:inline-block;width:6px;height:6px;margin-right:6px;border-radius:50%;background:#F374C1;vertical-align:1px}
+.lab{margin:0 0 6px;font-size:11px;font-weight:700;color:#B9B3AC}
+.tag{display:inline-block;padding:5px 10px;font-size:11px;font-weight:600;border-radius:999px}
+.btn2{display:grid;place-items:center;height:48px;border:0;background:none;box-shadow:inset 0 0 0 1px #5a5552;border-radius:8px;color:#F5F2EC;font:inherit;font-size:13px;font-weight:600;text-decoration:none;cursor:pointer}
+.btn1{display:grid;place-items:center;height:48px;background:#FF2E2E;color:#090909;font-size:14px;font-weight:800;text-decoration:none;border-radius:8px}
+nav.tab a{flex:1;display:grid;place-items:center;font-size:10px;font-weight:600;color:#8A847E;text-decoration:none}
+nav.tab a[aria-current]{color:#F5F2EC}
+.wd{display:flex;gap:6px;align-items:center}
+.wd i{width:8px;height:8px;border-radius:50%;box-shadow:inset 0 0 0 1px #5A5552}
+.wd i.f{background:#F5F2EC;box-shadow:none}
+.wd i.t{box-shadow:inset 0 0 0 1.5px #F5F2EC}
+.row{display:grid;grid-template-columns:28px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid #2A2725}
+.row:first-child{border-top:0}
+.num{font-size:12px;font-weight:800;color:#8A847E;font-feature-settings:"tnum"}
+.row b{display:block;font-size:16px;font-weight:600;letter-spacing:-0.01em}
+.row small{font-size:11px;color:#B9B3AC}
+.row em{font-style:normal;font-size:11px;font-weight:600;color:#8A847E}
+.fs{position:absolute;left:20px;right:20px;height:130px;box-sizing:border-box;padding:13px 14px 0;border-radius:12px 12px 0 0;box-shadow:0 -1.5px 0 #090909;display:flex;justify-content:space-between;align-items:flex-start;text-decoration:none;color:#F5F2EC}
+.fs b{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;letter-spacing:-0.02em}
+.fs b s{width:4px;height:16px;border-radius:2px}
+.fs span{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;color:#B9B3AC}
+.fs i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 1px #5A5552;color:#F5F2EC;font-style:normal;font-size:12px}
+.fs{transition:background .15s,box-shadow .15s}
+.fs.y:hover{background:#2E2B21!important;box-shadow:0 -1.5px 0 #090909,inset 0 0 0 1.5px #FFEDA1}
+.fs.p:hover{background:#33222C!important;box-shadow:0 -1.5px 0 #090909,inset 0 0 0 1.5px #F374C1}
+.fs.g:hover{background:#16291F!important;box-shadow:0 -1.5px 0 #090909,inset 0 0 0 1.5px #2E8A5C}
+.fs.y:active,.fs.y.press{background:#FFEDA1!important;color:#372020}
+.fs.p:active,.fs.p.press{background:#F374C1!important;color:#372020}
+.fs.g:active,.fs.g.press{background:#0B7343!important;color:#FFEDA1}
+.fs:active span,.fs.press span{color:inherit}
+.fs:active i,.fs.press i{background:#090909;box-shadow:none;color:#F5F2EC}
+</style>
+</head>
+<body>
+<div data-frame style="position: relative; width: 390px; height: 844px; overflow: hidden; background: #090909; color: #F5F2EC; font-family: Pretendard, 'Apple SD Gothic Neo', system-ui, sans-serif">
+  <header style="display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 20px">
+    <span style="font-family: 'Stack Sans Notch', Pretendard, sans-serif; font-size: 22px; font-weight: 600; letter-spacing: -0.02em">Lopi<span style="color: #FF2E2E">.</span></span>
+    <span style="font-size: 12px; font-weight: 600; color: #B9B3AC">11월 22일 일요일</span>
+  </header>
+
+  <section style="padding: 6px 20px 0">
+    <p style="margin: 0; font-size: 30px; font-weight: 700; line-height: 1.22; letter-spacing: -0.04em">오늘은<br>10분이면 돼요</p>
+    <div style="display: flex; align-items: center; gap: 10px; margin-top: 12px; font-size: 11px; font-weight: 600; color: #8A847E">
+      <span class="wd" aria-label="이번 주 4일 중 3일"><i class="f"></i><i></i><i class="f"></i><i></i><i class="f"></i><i></i><i class="t"></i></span>이번 주 3 / 4일
+    </div>
+  </section>
+
+  <section style="margin: 22px 20px 0">
+    <p style="margin: 0 0 2px; display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: #B9B3AC"><span>오늘의 미션</span><span>2개</span></p>
+    <div>
+      <div class="row"><span class="num">01</span><span><b>take a rain check</b><small>복습 · 힌트 없이 떠올리기</small></span><em>1분</em></div>
+      <div class="row"><span class="num">02</span><span><b>회의에서 반대 의견</b><small>미션 · 일과 전문성에서</small></span><em>8분</em></div>
+    </div>
+    <a href="02-mission-brief.html" style="margin-top: 10px; display: grid; place-items: center; height: 52px; background: #FF2E2E; color: #090909; font-size: 15px; font-weight: 800; text-decoration: none; border-radius: 8px">시작하기</a>
+    <p style="margin: 10px 0 0; display: flex; justify-content: center; gap: 16px; font-size: 12px; font-weight: 600"><a href="#" data-soon style="color: #B9B3AC; text-decoration: none; box-shadow: inset 0 -1px 0 #5A5552">바쁜 날 · 1분만</a><a href="#" data-soon style="color: #B9B3AC; text-decoration: none; box-shadow: inset 0 -1px 0 #5A5552">미션 주제 바꾸기</a></p>
+  </section>
+
+  <p style="position: absolute; left: 20px; right: 20px; top: 522px; margin: 0; display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: #B9B3AC"><span>직접 고르기</span><a href="#" data-soon style="color: #B9B3AC; text-decoration: none">전체 →</a></p>
+  <a class="fs y" href="#" data-soon style="top: 546px; background: #1C1B1A"><b>영어의 기초</b><span>2 / 5<i>→</i></span></a>
+  <a class="fs p" href="#" data-soon style="top: 594px; background: #242221"><b>일상에서 대화</b><span>1 / 5<i>→</i></span></a>
+  <a class="fs g" href="#" data-soon style="top: 642px; height: 140px; background: #2D2A28"><b>일과 전문성</b><span>내 목표<i>→</i></span></a>
+  <nav class="tab" aria-label="메뉴" style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 9; display: flex; height: 64px; padding-bottom: 12px; border-top: 1px solid #1f1d1c; background: #090909">
+    <a href="01-home.html" aria-current="page">홈</a><a href="#" data-soon>표현함</a><a href="#" data-soon>기록</a><a href="#" data-soon>프로필</a>
+  </nav>
+</div>
+
+<script>
+(function(){
+  var frame=document.querySelector('[data-frame]');
+  var t=document.createElement('div');t.className='soon-toast';t.setAttribute('role','status');
+  t.textContent='프로토타입에서는 아직 열리지 않아요';frame.appendChild(t);
+  var timer;
+  document.addEventListener('click',function(e){
+    var a=e.target.closest('[data-soon]');if(!a)return;
+    e.preventDefault();t.classList.add('on');clearTimeout(timer);
+    timer=setTimeout(function(){t.classList.remove('on')},1600);
+  });
+})();
+</script>
+</body>
+</html>
