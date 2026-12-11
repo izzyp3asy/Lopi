@@ -1,4 +1,5 @@
 (()=>{
+'use strict';
 const KEY='studio-english-v1';
 const tracks={
  business:{name:'비즈니스 영어',en:'Business English',icon:'✳',desc:'여러 분야의 업무 상황에서 바로 쓰는 영어',time:'짧은 세션',levels:[['B1','실무 기초'],['B2','실무 커뮤니케이션'],['C1','전략·협상']],topics:['Collocations','Register & Tone','Client Communication','Negotiation','Strategic Framing'],topicKo:['자연스러운 결합 표현','격식과 톤','클라이언트 커뮤니케이션','협상','전략적 프레이밍'],questions:[
@@ -34,7 +35,7 @@ function normalizeRecord(raw){
  const track=Object.prototype.hasOwnProperty.call(tracks,raw.track)?raw.track:'business';
  const level=tracks[track].levels.some(([code])=>code===raw.level)?raw.level:tracks[track].levels[0][0];
  const score=Number.isFinite(raw.score)?Math.max(0,Math.min(100,Math.round(raw.score))):null;
- return {id:cleanText(raw.id,80)||`${Date.now()}-${Math.random().toString(36).slice(2,10)}`,date,track,level,title:cleanText(raw.title,180)||'저장된 레슨',prompt:cleanText(raw.prompt,1200),answer:cleanText(raw.answer,2000),score,minimum:cleanText(raw.minimum,2000),alternative:cleanText(raw.alternative,2000),nuance:cleanText(raw.nuance,2000),tags:cleanStringList(raw.tags,20,80),vocab:cleanStringList(raw.vocab,30,100),historical:raw.historical===true,reviewed:raw.reviewed===true};
+ return {id:cleanText(raw.id,80)||`${Date.now()}-${Math.random().toString(36).slice(2,10)}`,date,track,level,title:cleanText(raw.title,180)||'저장된 레슨',prompt:cleanText(raw.prompt,1200),answer:cleanText(raw.answer,2000),score,minimum:cleanText(raw.minimum,2000),alternative:cleanText(raw.alternative,2000),nuance:cleanText(raw.nuance,2000),tags:cleanStringList(raw.tags,20,80),vocab:cleanStringList(raw.vocab,30,100),rewrite:cleanText(raw.rewrite,2000),historical:raw.historical===true,reviewed:raw.reviewed===true};
 }
 function normalizeState(raw){
  if(!raw||typeof raw!=='object'||Array.isArray(raw)||![1,2].includes(raw.version))return structuredClone(seed);
@@ -57,77 +58,13 @@ function selectedDays(){return state.settings?.days||DEFAULT_DAYS}
 function recordsThisWeek(){const w=weekStart(),today=dateISO(),chosen=new Set(selectedDays());return new Set(state.records.filter(r=>{if(r.historical||r.date<w||r.date>today)return false;const parts=r.date.split('-').map(Number),weekday=(new Date(parts[0],parts[1]-1,parts[2]).getDay()+6)%7;return chosen.has(weekday)}).map(r=>r.date)).size}
 function dueItems(){return state.records.filter(r=>!r.reviewed&&((r.historical)||r.score!==null&&r.score<80))}
 function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2300)}
-function nav(page){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));const names={home:'대시보드',learn:'학습하기',review:'복습함',records:'학습 기록',organize:'정리·내보내기'};document.getElementById('crumb').innerHTML=`내 학습 공간&nbsp; / &nbsp;${names[page]}`;if(page==='review')renderReview();if(page==='records')renderRecords();if(page==='organize')renderExport()}
 function planTrack(){const last=state.records.find(r=>!r.historical&&tracks[r.track]);return last?last.track:'business'}
 function planTopic(i){const id=planTrack(),t=tracks[id];return i<5?{track:id,topic:Math.min(i,t.topicKo.length-1),label:t.topicKo[Math.min(i,t.topicKo.length-1)]}:{track:id,topic:null,label:'자유 연습'}}
 function recordTopicLabel(r){const t=tracks[r.track];const q=t?.questions.find(x=>x.title===r.title);return q?t.topicKo[q.topic]:(t?.name||'자유 연습')}
-function startToday(){const {actualIndex,scheduled}=currentReco();if(!scheduled){nav('learn');showFolderIndex();return}const p=planTopic(actualIndex);openTrack(p.track,p.topic)}
 function currentReco(){const actualIndex=dayIndex(),isWeekend=actualIndex>4;return {ix:Math.min(actualIndex,4),actualIndex,isWeekend,scheduled:selectedDays().includes(actualIndex)}}
-function renderHome(){
- const {ix,actualIndex,isWeekend,scheduled}=currentReco(),done=recordsThisWeek(),goal=selectedDays().length;
- document.getElementById('todayDate').textContent=new Intl.DateTimeFormat('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'short'}).format(new Date());
- document.getElementById('heroTrack').textContent=scheduled?'오늘의 학습':'선택한 요일이 아니에요';
- document.getElementById('heroTopic').textContent=scheduled?`${tracks[planTrack()].name} · ${planTopic(actualIndex).label}`:'휴식일';
- document.getElementById('heroTitle').textContent=scheduled?'목표에 맞는 영어, 한 문제씩':'원하는 날에 가볍게 이어가요';
- document.getElementById('heroDesc').textContent=scheduled?'오늘의 주제에 맞춰 짧게 연습하고 표현을 기록해요.':'오늘은 쉬는 날로 설정돼 있어요. 원하면 트랙을 골라 자유롭게 연습할 수 있어요.';
- document.getElementById('weekRatio').textContent=`${done}/${goal}`;
- document.getElementById('weekRing').style.setProperty('--pct',`${goal?Math.min(done/goal,1)*100:0}%`);
- document.getElementById('statWeek').textContent=done;
- const statGoal=document.querySelector('#statWeek + span');if(statGoal)statGoal.textContent=`/ ${goal}회`;
- document.getElementById('statTotal').textContent=state.records.filter(r=>!r.historical).length;
- const graded=state.records.filter(r=>r.score!==null&&!r.historical);document.getElementById('statScore').textContent=graded.length?Math.round(graded.reduce((a,r)=>a+r.score,0)/graded.length):'—';
- document.getElementById('statDue').textContent=dueItems().length;
- const routineSub=document.getElementById('weekRoutineSub');if(routineSub)routineSub.textContent=`주 ${goal}회 목표 · 학습 요일 설정에서 변경`;
- const [year,month,day]=weekStart().split('-').map(Number);
- document.getElementById('weekDays').innerHTML=WEEKDAYS.map((label,i)=>{
-  const d=new Date(year,month-1,day+i),iso=dateISO(d),chosen=selectedDays().includes(i),doneDay=chosen&&state.records.some(r=>r.date===iso&&!r.historical),isToday=iso===dateISO(),doneRec=doneDay?state.records.find(r=>r.date===iso&&!r.historical):null,topic=doneRec?recordTopicLabel(doneRec):planTopic(i).label,stateLabel=doneDay?'완료':chosen?'예정':'휴식';
-  return `<div class="day ${chosen?'scheduled':'rest'} ${doneDay?'done':''} ${isToday?'today':''}" aria-label="${label}요일 · ${stateLabel} · ${topic}"><div class="dayname">${label}</div><div class="daymark">${doneDay?'✓':isToday?'•':chosen?'○':'—'}</div><strong>${topic}</strong><small class="day-state">${stateLabel}</small></div>`;
- }).join('');
- const due=dueItems().slice(0,3);document.getElementById('homeReview').innerHTML=due.length?due.map(r=>`<div class="due-row"><div class="due-icon">↻</div><div class="due-info"><b>${esc(r.tags?.[0]||r.track)} · ${esc(r.title)}</b><small>${esc(r.vocab?.[0]||r.prompt)}</small></div><span class="due-tag">복습</span></div>`).join(''):`<div class="empty" style="padding:18px">아직 복습 대기 항목이 없어요.<br>레슨에서 배운 표현이 여기에 쌓여요.</div>`;
- const weak=state.records.filter(r=>!r.historical&&r.score!==null&&r.score<80).flatMap(r=>r.tags||[]),wc={};weak.forEach(x=>wc[x]=(wc[x]||0)+1);const top=Object.entries(wc).sort((a,b)=>b[1]-a[1]).slice(0,3);
- document.getElementById('frequentList').innerHTML=top.length?top.map(([tag,count])=>`<div class="due-row"><div class="due-icon">!</div><div class="due-info"><b>${esc(tag)}</b><small>다시 사용해볼 표현 영역</small></div><span class="due-tag">${count}회</span></div>`).join(''):`<div class="empty" style="padding:17px">아직 취약 표현 기록이 없어요.<br>답변이 쌓이면 자주 놓치는 포인트를 모아 보여줄게요.</div>`;
- const recent=state.records.filter(r=>r.historical||r.reviewed||r.score!==null&&r.score<80).slice(0,2);document.getElementById('recentList').innerHTML=recent.length?recent.map(r=>`<div class="due-row"><div class="due-icon">↻</div><div class="due-info"><b>${esc(r.title)}</b><small>${fmtDate(r.date)} · ${esc(r.vocab?.[0]||'복습 항목')}</small></div><span class="due-tag">${r.reviewed?'완료':'대기'}</span></div>`).join(''):`<div class="empty" style="padding:17px">최근 복습할 항목이 없어요.</div>`;
- document.getElementById('nextTopic').textContent=planTopic((actualIndex+1)%7).label;
- renderTrackFolders('trackCards');renderTrackFolders('learnTrackCards');
-}
-
-function renderTrackFolders(target){const el=document.getElementById(target);if(!el)return;el.innerHTML=Object.entries(tracks).map(([id,t],i)=>`<button class="track-card folder-card folder-${id}" data-track="${id}" aria-label="${esc(t.name)} 폴더 열기"><span class="folder-number">0${i+1}</span><span class="trackicon">${t.icon}</span><span><h3>${esc(t.name)}</h3><p>${esc(t.desc)}</p></span><span class="trackfoot">${esc(state.levels[id])} 레벨 · 폴더 열기 ↗</span></button>`).join('')}
-function showTopicPicker(id){const t=tracks[id];if(!t)return;currentTrack=id;currentTopic=null;currentMode='기본';nav('learn');document.getElementById('learnPicker').style.display='block';document.getElementById('lessonArea').style.display='none';document.getElementById('topicFolderIcon').textContent=t.icon;document.getElementById('topicPickerTitle').textContent=t.name;document.getElementById('topicPickerDesc').textContent=t.desc;document.getElementById('topicStickers').innerHTML=t.topicKo.map((label,i)=>{const count=t.questions.filter(q=>q.topic===i).length;return `<button class="sticker-card sticker-${id}" data-topic-index="${i}"><span class="sticker-index">${String(i+1).padStart(2,'0')}</span><strong>${esc(label)}</strong><small>${count?`${count}개 연습`:'자유 연습'} · 선택해서 열기</small><i>↗</i></button>`}).join('');document.getElementById('folderIndex').hidden=true;document.getElementById('topicPicker').hidden=false}
-function showFolderIndex(){document.getElementById('topicPicker').hidden=true;document.getElementById('folderIndex').hidden=false}
-
-function renderAll(){renderHome();renderReview();renderRecords();renderExport()}
-function showSetupStep(step){setupStep=Math.max(1,Math.min(3,step));document.querySelectorAll('[data-setup-step]').forEach(x=>x.classList.toggle('active',Number(x.dataset.setupStep)===setupStep));document.getElementById('setupStepLabel').textContent=`STEP ${setupStep} / 3`;document.getElementById('setupProgressFill').style.width=`${setupStep/3*100}%`;document.getElementById('backSetup').hidden=setupStep===1;document.getElementById('nextSetup').hidden=setupStep===3;document.getElementById('saveSetup').hidden=setupStep!==3}
-function initOnboarding(force=false){
- if(state.settings?.completed&&!force)return;
- const wrap=document.getElementById('levelSetup');wrap.innerHTML=Object.entries(tracks).map(([id,t])=>`<div class="setup-field"><label for="setup-${id}">${esc(t.name)} 레벨</label><select id="setup-${id}">${t.levels.map(([code,label])=>`<option value="${code}" ${(state.levels[id]||t.levels[0][0])===code?'selected':''}>${code} · ${esc(label)}</option>`).join('')}</select></div>`).join('');
- const current=state.settings||{minutes:15,practice:'both',interests:['friends','culture','internet','art','travel'],days:DEFAULT_DAYS,focusField:''};
- document.getElementById('focusField').value=current.focusField||'';showSetupStep(1);
- document.getElementById('nextSetup').onclick=()=>showSetupStep(setupStep+1);document.getElementById('backSetup').onclick=()=>showSetupStep(setupStep-1);
- document.querySelectorAll('#dayOptions input').forEach(x=>x.checked=current.days.includes(Number(x.value)));
- document.querySelectorAll('input[name="minutes"]').forEach(x=>x.checked=Number(x.value)===current.minutes);
- const paintPreset=()=>{const days=[...document.querySelectorAll('#dayOptions input:checked')].map(x=>Number(x.value));let preset=days.length===7?'daily':days.join(',')===DEFAULT_DAYS.join(',')?'weekdays':'custom';document.querySelectorAll('[data-schedule-preset]').forEach(b=>b.classList.toggle('active',b.dataset.schedulePreset===preset))};
- const applyDays=days=>{document.querySelectorAll('#dayOptions input').forEach(x=>x.checked=days.includes(Number(x.value)));paintPreset()};
- document.querySelectorAll('[data-schedule-preset]').forEach(b=>b.onclick=()=>{if(b.dataset.schedulePreset==='daily')applyDays([0,1,2,3,4,5,6]);else if(b.dataset.schedulePreset==='weekdays')applyDays(DEFAULT_DAYS);else{document.querySelectorAll('[data-schedule-preset]').forEach(x=>x.classList.remove('active'));b.classList.add('active')}});
- document.querySelectorAll('#dayOptions input').forEach(x=>x.onchange=paintPreset);paintPreset();
- const modal=document.getElementById('setupModal');modal.classList.add('open');
- document.getElementById('saveSetup').onclick=()=>{const days=[...document.querySelectorAll('#dayOptions input:checked')].map(x=>Number(x.value)).sort((a,b)=>a-b);if(!days.length){toast('학습할 요일을 하루 이상 선택해 주세요.');return}Object.keys(tracks).forEach(id=>state.levels[id]=document.getElementById(`setup-${id}`).value);state.settings={completed:true,minutes:Number(document.querySelector('input[name="minutes"]:checked').value),practice:'chat',focusField:document.getElementById('focusField').value.trim().slice(0,80),interests:[],days};save();modal.classList.remove('open');toast('설정을 저장했어요. 언제든 요일과 레벨을 바꿀 수 있어요.');};
- document.getElementById('skipSetup').onclick=()=>{state.settings={completed:true,skipped:true,minutes:15,practice:'chat',focusField:'',interests:[],days:DEFAULT_DAYS};save();modal.classList.remove('open')};
-}
-
-function openTrack(id,topicIndex=null){currentTrack=id;currentTopic=Number.isInteger(topicIndex)?topicIndex:null;currentMode=id==='everyday'?'오늘 가볍게':'기본';document.getElementById('topicPicker').hidden=true;document.getElementById('folderIndex').hidden=true;document.getElementById('learnPicker').style.display='none';document.getElementById('lessonArea').style.display='block';renderLesson(true);nav('learn')}
-function renderLesson(reset=false){const t=tracks[currentTrack];if(!t)return;const chosen=state.levels[currentTrack]||t.levels[0][0];if(reset){currentQuestion=0;seconds=600;currentQuiz=makeQuiz(currentTrack,currentMode,currentTopic)}const levelHTML=t.levels.map(([code,label])=>`<button class="${chosen===code?'selected':''}" data-level="${code}">${code}<span style="opacity:.75"> · ${label}</span></button>`).join('');const modes=currentTrack==='everyday'?['오늘 가볍게','깊은 대화','슬랭 중심','단어 중심','대화 연습','드릴']:['기본','드릴'];let q=currentQuiz[currentQuestion];if(!q){clearInterval(timerId);document.getElementById('lessonArea').innerHTML=`<div class="track-banner"><div><div class="eyebrow">${t.en}</div><h2>${t.name}</h2><p>오늘 학습을 마쳤어요. 내 답변은 기록과 복습함에 저장됐어요.</p></div><button class="btn secondary small" id="backTracks">트랙 선택</button></div><div class="card"><div class="empty">수고했어요! 다음에 이어서 새로운 문제를 풀어볼 수 있어요.<br><button class="btn small" id="continueBtn" style="margin-top:12px">새 연습 열기</button></div></div>`;document.getElementById('backTracks').onclick=()=>{document.getElementById('lessonArea').style.display='none';document.getElementById('learnPicker').style.display='block';showFolderIndex()};document.getElementById('continueBtn').onclick=()=>{renderLesson(true)};return}
-const fieldHint=currentTrack==='business'&&state.settings?.focusField?`<div class="field-hint">Your context · ${esc(state.settings.focusField)} <span>Feel free to adapt the example to your work.</span></div>`:'';let intro=currentTrack==='everyday'?`<div class="prompt-label">오늘의 상황</div>`:`<div class="prompt-label">${t.topicKo[q.topic]||'오늘의 연습'}</div>`;
-document.getElementById('lessonArea').innerHTML=`<div class="track-banner"><div><div class="eyebrow">${t.en}</div><h2>${t.name}</h2><p>${t.desc}</p></div><div class="level-pills" id="levelPills">${levelHTML}</div></div>${fieldHint}<div class="lesson-layout"><aside class="lesson-sidebar"><h3>오늘의 방식</h3>${modes.map(m=>`<button class="mode-btn ${currentMode===m?'sel':''}" data-mode="${m}">${m==='오늘 가볍게'?'☼':m==='깊은 대화'?'◌':m==='슬랭 중심'?'#':m==='단어 중심'?'Aa':m==='대화 연습'?'↔':m==='드릴'?'↻':'✳'} &nbsp;${m}</button>`).join('')}<div style="border-top:1px solid var(--line);margin:12px 3px 9px;padding-top:12px"><div class="subtle">오늘의 학습</div><b style="font-size:12px">${state.settings?.minutes|| (currentTrack==='everyday'?15:10)}분</b><div class="subtle" style="margin-top:8px">한 문항씩 · 즉시 피드백</div></div></aside><article class="card lesson-card"><div class="lesson-top"><div class="stepper">${currentQuiz.map((_,i)=>`<span class="step ${i<currentQuestion?'done':i===currentQuestion?'current':''}"></span>`).join('')}<span class="subtle" style="margin-left:6px">${currentQuestion+1} / ${currentQuiz.length}</span></div><span class="timer" id="timer">${currentTrack==='everyday'?'15:00':'10:00'}</span></div><div class="prompt-label">${t.topicKo[q.topic]||'오늘의 연습'} · ${state.levels[currentTrack]}</div><h2 class="prompt-title">${esc(q.title)}</h2><p class="prompt-context">${esc(q.context)}</p>${currentTrack==='everyday'?`<div class="prompt-example"><b>오늘의 표현</b> · ${(q.vocab||[]).slice(0,3).map(esc).join(' · ')}<br><span style="font:12px/1.55 Inter,sans-serif">${esc(q.note||'상황과 친밀도에 맞춰 사용해보세요.')}${q.source?`<br><a href="${esc(q.source)}" target="_blank" rel="noopener noreferrer" style="color:var(--green);font-size:10px">Cambridge Dictionary · ${esc(q.sourceChecked||'출처')}</a>`:''}</span></div><div class="prompt-example"><b>미니 대화</b><br>A: ${esc(q.example||q.title)}<br>B: ${esc(q.alt||q.answer)}</div>`:q.example?`<div class="prompt-example">${esc(q.example)}</div>`:''}<div class="prompt-label" style="margin:12px 0 6px">${currentTrack==='everyday'?'바로 써 보기 · 한 문장 챌린지':'내 답변'}</div><label class="prompt-label" for="answer" style="display:none">내 답변</label><textarea class="answer-box" id="answer" placeholder="영어로 편하게 써보세요. 틀려도 괜찮아요."></textarea><div class="answer-actions"><span class="subtle">${currentTrack==='everyday'?'편안하게 내 뜻을 말해보세요.':'정답 문장을 그대로 외우기보다 내 상황에 맞게 써보세요.'}</span><button class="btn small" id="submitAnswer">답변 확인</button></div><div class="feedback" id="feedback"></div></article></div>`;
-document.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>{state.levels[currentTrack]=b.dataset.level;save();renderLesson(true)});document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{currentMode=b.dataset.mode;renderLesson(true)});document.getElementById('submitAnswer').onclick=submitAnswer;startTimer();}
 function makeQuiz(id,mode,topic=null){const t=tracks[id],today=dayIndex();let arr=t.questions.filter(q=>Number.isInteger(topic)?q.topic===topic:mode==='기본'?(id==='business'?q.topic===today:true):mode==='드릴'?true:(q.mode===mode||mode==='오늘 가볍게'&&q.topic===0||mode==='단어 중심'&&q.tags.includes('vocabulary')||mode==='대화 연습'&&q.tags.includes('conversation')));if(id==='everyday'&&mode==='기본'&&!Number.isInteger(topic))arr=t.questions.filter(q=>q.topic===today);if(!arr.length&&Number.isInteger(topic))arr=t.questions.filter(q=>q.topic===topic);if(!arr.length)arr=t.questions;arr=arr.slice(0,3);if(id==='everyday'&&arr.length){const q=arr[0];const phrase=q.vocab?.[0]||'오늘의 표현';return [{...q,title:'상황에 맞게 바로 답해보기'},{...q,title:'표현을 한 번 더 자연스럽게 써보기',context:`이번에는 “${phrase}”를 사용해 같은 상황에 더 부드럽게 답해보세요. 말하기가 가능한 날에는 먼저 소리 내어 말한 뒤 적어보세요.`},{...q,title:'한 문장 챌린지 · 내 경험과 연결하기',context:`오늘 배운 “${phrase}”를 활용해 비슷한 경험이나 생각을 영어 한 문장으로 말해보세요. 정답 문장을 그대로 복사하지 않아도 괜찮아요.`}]}return arr}
 function autoTags(q,answer){let tags=[],a=answer.toLowerCase();const target=(q.answer||'').toLowerCase().split(/\s+/).filter(w=>w.length>2);if(target.length&&target.filter(w=>a.includes(w)).length<Math.max(1,Math.ceil(target.length/2)))tags.push(...(q.tags||[]));if(/\b(have|has)\s+[a-z]+(ed|en)\b/.test(a)||/\b(have|has)\s+(check|send|write|make|do|go)\b/.test(a))tags.push('문법 · 시제');if(/\b(until tomorrow|until monday|until friday)\b/.test(a))tags.push('문법 · 마감 전치사');if(/\b(fixed file|very sorry|do apology)\b/.test(a))tags.push('register · 어휘 선택');if(/\b(may i ask|what's driving|would it be okay)\b/.test(a))tags.push('협상 문장');if(/\b(impact|audience|goal|recommend|because)\b/.test(a))tags.push('strategic framing');return [...new Set(tags)]}
 function scoreAnswer(q,a){let s=50,low=a.toLowerCase();const words=q.answer.toLowerCase().split(/\s+/).filter(w=>w.length>2);let hit=words.filter(w=>low.includes(w)).length;if(hit)s+=Math.min(35,hit*16);if(a.trim().split(/\s+/).length>=8)s+=8;if(/[.!?]/.test(a))s+=4;if(/\b(have|has)\s+(check|send|write|make|do|go)\b/.test(low))s-=14;if(/\b(until tomorrow|until monday|until friday)\b/.test(low))s-=12;if(/\bfixed file\b/.test(low))s-=6;return Math.min(100,Math.max(25,s))}
-function submitAnswer(){const a=document.getElementById('answer').value.trim();if(!a){toast('답변을 먼저 적어주세요.');return}const q=currentQuiz[currentQuestion],score=scoreAnswer(q,a),tags=autoTags(q,a);let min=makeMin(q,a),alt=q.alt||min,nuance=q.note||'이 표현은 상황과 관계에 따라 말투를 조절해보세요.';
- const low=a.toLowerCase(),notes=[];
- if(currentTrack==='business'&&/\b(so+|really|very|terribly|extremely)\s+(so\s+)?sorry\b|\bsorry\b[^.]*\bsorry\b/.test(low))notes.push('사과는 한 번이면 충분해요. so sorry처럼 강조하면 업무 메일에서는 오히려 불안하게 들릴 수 있어요.');
- if(currentTrack==='business'&&/\b(totally|completely|all)\s+my fault\b|\bi (don't|dont|do not) know what happened\b/.test(low))notes.push('모든 책임을 떠안거나 원인을 모른다고 말하기보다, 무엇을 찾았고 어떻게 고칠지를 말하면 더 신뢰를 줘요.');
- if(notes.length){nuance=notes.join(' ')+' '+nuance;if(!tags.includes('register · 어휘 선택'))tags.push('register · 어휘 선택')}
- const strip=x=>x.trim().replace(/\s+/g,' ').replace(/[.!?]+$/,''),sameAsAnswer=strip(min)===strip(a);const r={id:crypto.randomUUID?.()||String(Date.now()),date:dateISO(),track:currentTrack,level:state.levels[currentTrack],title:q.title,prompt:q.context,answer:a,score,minimum:min,alternative:alt,nuance,tags,vocab:q.vocab||[],historical:false,reviewed:false};state.records.unshift(r);save();document.getElementById('answer').disabled=true;document.getElementById('submitAnswer').disabled=true;let fb=document.getElementById('feedback');fb.classList.add('show');fb.innerHTML=`<div class="scoreline"><span class="scorebadge">${score}</span><div><h3 style="margin:0">${score>=80?'전달이 잘 됐어요.':'핵심 뜻은 전달됐어요. 다음 표현을 다듬어봐요.'}</h3><span class="subtle">문법 · 자연스러움 · register를 참고한 답변은 브라우저에서만 처리해요 · 학습용 기준 점수</span></div></div><div class="feedback-grid"><div class="feedback-block"><small>최소 수정 버전</small><p>${sameAsAnswer?'문법상 고칠 곳은 없어요. 아래 대안과 말투를 비교해 보세요.':esc(min)}</p></div><div class="feedback-block"><small>더 자연스러운 대안</small><p>${esc(alt)}</p></div></div><p class="feedback-note"><b>표현의 뉘앙스</b> · ${esc(nuance)}<br><b>분류된 학습 포인트</b> · ${tags.map(esc).join(' · ')}</p><div class="chips">${(q.vocab||[]).map(v=>`<span class="chip">${esc(v)}</span>`).join('')}</div><button class="btn small" id="nextQuestion" style="margin-top:14px">${currentQuestion+1<currentQuiz.length?'다음 문제':'학습 마치기'}&nbsp; →</button>`;document.getElementById('nextQuestion').onclick=()=>{currentQuestion++;renderLesson(false)};}
 function makeMin(q,a){let sentence=a.trim().replace(/\s+/g,' ');
  const contractions={dont:"don't",doesnt:"doesn't",didnt:"didn't",cant:"can't",wont:"won't",isnt:"isn't",arent:"aren't",wasnt:"wasn't",werent:"weren't",havent:"haven't",hasnt:"hasn't",couldnt:"couldn't",shouldnt:"shouldn't",wouldnt:"wouldn't",im:"I'm",ive:"I've",ill:"I'll",id:"I'd",thats:"that's",whats:"what's",theyre:"they're",youre:"you're",lets:"let's"};
  sentence=sentence.replace(/\b([A-Za-z]+)\b/g,(w)=>{const k=w.toLowerCase();if(k==='ill'||k==='id'||k==='lets')return w;return contractions[k]?(w[0]===w[0].toUpperCase()?contractions[k][0].toUpperCase()+contractions[k].slice(1):contractions[k]):w});
@@ -136,14 +73,302 @@ function makeMin(q,a){let sentence=a.trim().replace(/\s+/g,' ');
  sentence=sentence.replace(/\s+([,.!?])/g,'$1').replace(/([.!?])\s*([a-z])/g,(m,p,c)=>`${p} ${c.toUpperCase()}`);
  if(sentence)sentence=sentence[0].toUpperCase()+sentence.slice(1);
  if(sentence&&!/[.!?]$/.test(sentence))sentence+='.';if(currentTrack==='business'&&/have check/i.test(sentence))sentence=sentence.replace(/have check/ig,'have checked');if(/until tomorrow morning/i.test(sentence))sentence=sentence.replace(/until tomorrow morning/ig,'by tomorrow morning');if(/fixed file/i.test(sentence))sentence=sentence.replace(/fixed file/ig,'corrected file');return sentence||q.alt}
-function startTimer(){clearInterval(timerId);seconds=(state.settings?.minutes|| (currentTrack==='everyday'?15:10))*60;const update=()=>{const e=document.getElementById('timer');if(e)e.textContent=`${String(Math.floor(seconds/60)).padStart(2,'0')}:${String(seconds%60).padStart(2,'0')}`};update();timerId=setInterval(()=>{if(seconds>0)seconds--;update()},1000)}
-function renderReview(){const box=document.getElementById('reviewList');if(!box)return;const items=reviewTab==='due'?dueItems():state.records.filter(r=>r.reviewed||r.historical||r.score!==null);box.innerHTML=items.length?items.map(r=>`<article class="card" style="padding:17px;margin-bottom:10px"><div class="card-head"><div><span class="tag">${esc(tracks[r.track]?.name||r.track)}</span> <span class="subtle">${esc(r.tags?.join(' · ')||'복습 항목')}</span></div><span class="subtle">${fmtDate(r.date)}</span></div><h3 style="font-size:14px;margin:0 0 7px">${esc(r.title)}</h3><p class="subtle" style="margin:0 0 10px">${esc(r.prompt)}</p><div class="feedback-block"><small>다시 써 볼 표현</small><p>${(r.vocab||[]).map(esc).join(' · ')||esc(r.minimum)}</p></div><details style="margin-top:10px"><summary style="font-size:11px;color:var(--green);cursor:pointer">교정과 뉘앙스 보기</summary><p class="subtle"><b>내 답변</b>: ${esc(r.answer)}<br><b>최소 수정</b>: ${esc(r.minimum)}<br><b>자연스러운 대안</b>: ${esc(r.alternative)}<br><b>피드백</b>: ${esc(r.nuance)}</p></details><div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn secondary small" data-review="${esc(r.id)}">${r.reviewed?'복습 완료':'복습 완료로 표시'}</button></div></article>`).join(''):`<div class="empty">${reviewTab==='due'?'지금 복습할 항목이 없어요. 레슨을 풀면 다시 연습할 표현이 여기에 쌓여요.':'아직 복습 기록이 없어요.'}</div>`;box.querySelectorAll('[data-review]').forEach(b=>b.onclick=()=>{let r=state.records.find(x=>x.id===b.dataset.review);if(r){r.reviewed=true;save();toast('복습 완료로 저장했어요.')}})}
-function renderRecords(){const a=document.getElementById('recordList'),p=document.getElementById('phraseList');if(!a)return;let list=state.records;a.style.display=recordTab==='answers'?'grid':'none';p.style.display=recordTab==='phrases'?'grid':'none';a.innerHTML=list.length?list.map(r=>`<article class="record"><span class="record-date">${fmtDate(r.date)}<br>${r.historical?'기존 기록 · 미채점':esc(tracks[r.track]?.name||r.track)+' · '+esc(r.level)}</span><span class="record-main"><strong>${esc(r.title)}</strong><p>${esc(r.answer)}</p></span><span class="record-score">${r.score===null?'—':r.score}</span></article>`).join(''):`<div class="empty">아직 저장된 레슨이 없어요. 오늘의 학습을 시작해보세요.</div>`;const phrases=new Map();state.records.forEach(r=>(r.vocab||[]).forEach(v=>{if(!phrases.has(v))phrases.set(v,{text:v,track:r.track,context:r.nuance,date:r.date})}));p.innerHTML=phrases.size?[...phrases.values()].map(v=>`<article class="phrase"><b>${esc(v.text)}</b><p>${esc(v.context||'레슨에서 저장한 표현')}</p><small>${esc(tracks[v.track]?.name||v.track)} · ${fmtDate(v.date)}</small></article>`).join(''):`<div class="empty">저장된 표현이 아직 없어요.</div>`}
-function renderExport(){let s=document.getElementById('exportSummary');if(s)s.textContent=`총 ${state.records.length}개 기록 · ${new Set(state.records.map(r=>r.track)).size}개 트랙 · 표현 ${new Set(state.records.flatMap(r=>r.vocab||[])).size}개`}
-function toMarkdown(){let lines=['# Lopi 학습 기록','',`내보낸 날짜: ${dateISO()}`,''];state.records.forEach(r=>{lines.push(`## ${fmtDate(r.date)} · ${tracks[r.track]?.name||r.track} (${r.level})`,'',`**레슨:** ${r.title}`,`**주제/문제:** ${r.prompt}`,`**내 답변:** ${r.answer}`,`**점수:** ${r.score===null?'미채점':r.score+'/100'}`,`**최소 수정 버전:** ${r.minimum}`,`**자연스러운 대안:** ${r.alternative}`,`**뉘앙스·오답 이유:** ${r.nuance}`,`**분류:** ${(r.tags||[]).join(', ')}`,`**새 표현·collocation:** ${(r.vocab||[]).join(', ')}`,'','---','')});return lines.join('\n')}
+function toMarkdown(){let lines=['# Lopi 학습 기록','',`내보낸 날짜: ${dateISO()}`,''];state.records.forEach(r=>{lines.push(`## ${fmtDate(r.date)} · ${tracks[r.track]?.name||r.track} (${r.level})`,'',`**레슨:** ${r.title}`,`**주제/문제:** ${r.prompt}`,`**내 답변:** ${r.answer}`,`**점수:** ${r.score===null?'미채점':r.score+'/100'}`,`**최소 수정 버전:** ${r.minimum}`,`**다시 쓴 답:** ${r.rewrite||'—'}`,`**자연스러운 대안:** ${r.alternative}`,`**뉘앙스·오답 이유:** ${r.nuance}`,`**분류:** ${(r.tags||[]).join(', ')}`,`**새 표현·collocation:** ${(r.vocab||[]).join(', ')}`,'','---','')});return lines.join('\n')}
 function exportJson(){const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`lopi-${dateISO()}.json`;a.click();URL.revokeObjectURL(url)}
 function importJson(file){if(!file)return;if(file.size>5*1024*1024){toast('JSON 백업은 5MB 이하 파일만 불러올 수 있어요.');return}const rd=new FileReader();rd.onload=()=>{try{const imported=normalizeState(JSON.parse(rd.result)),existing=new Set(state.records.map(r=>r.id));state.records=[...imported.records.filter(r=>!existing.has(r.id)),...state.records].slice(0,500);state.levels={...state.levels,...imported.levels};if(!state.settings?.completed&&imported.settings)state.settings=imported.settings;save();toast('학습 기록을 안전하게 확인해 불러왔어요.')}catch(e){toast('읽을 수 있는 학습 백업 파일이 아니에요.')}};rd.readAsText(file)}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>nav(b.dataset.page));document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>nav(b.dataset.goto));document.getElementById('startToday').onclick=startToday;document.getElementById('heroStart').onclick=startToday;document.addEventListener('click',e=>{const folder=e.target.closest('[data-track]');if(folder)showTopicPicker(folder.dataset.track);const sticker=e.target.closest('[data-topic-index]');if(sticker)openTrack(currentTrack,Number(sticker.dataset.topicIndex))});document.getElementById('backFolders').onclick=showFolderIndex;document.querySelectorAll('[data-review-tab]').forEach(b=>b.onclick=()=>{reviewTab=b.dataset.reviewTab;document.querySelectorAll('[data-review-tab]').forEach(x=>x.classList.toggle('active',x===b));renderReview()});document.querySelectorAll('[data-record-tab]').forEach(b=>b.onclick=()=>{recordTab=b.dataset.recordTab;document.querySelectorAll('[data-record-tab]').forEach(x=>x.classList.toggle('active',x===b));renderRecords()});document.getElementById('copyMarkdown').onclick=async()=>{try{await navigator.clipboard.writeText(toMarkdown());toast('Markdown을 복사했어요.')}catch(e){let ta=document.createElement('textarea');ta.value=toMarkdown();document.body.append(ta);ta.select();document.execCommand('copy');ta.remove();toast('Markdown을 복사했어요.')}};document.getElementById('downloadJson').onclick=exportJson;document.addEventListener('click',e=>{if(e.target.closest('#editSetup')||e.target.closest('[data-open-settings]'))initOnboarding(true)});document.getElementById('importJson').onchange=e=>e.target.files[0]&&importJson(e.target.files[0]);document.getElementById('clearData').onclick=()=>{if(confirm('이 브라우저의 학습 기록과 설정을 모두 삭제할까요? 되돌릴 수 없어요.')){localStorage.removeItem(KEY);state=structuredClone(seed);save();toast('이 브라우저의 사용자 기록을 지웠어요.')}};
-renderAll();initOnboarding();
+
+/* ---------- Lopi UI ---------- */
+const FOLDERS={foundations:{name:'영어의 기초',cls:'y'},everyday:{name:'일상에서 대화',cls:'p'},business:{name:'일과 전문성',cls:'g'}};
+const FOLDER_ORDER=['foundations','everyday','business'];
+let view='home',session=null,pickTrack=null,boxTab='due';
+const $=s=>document.querySelector(s);
+const minutes=()=>state.settings?.minutes||10;
+const dateLong=()=>new Intl.DateTimeFormat('ko-KR',{month:'long',day:'numeric',weekday:'long'}).format(new Date());
+
+function go(v,opts={}){view=v;render();if(!opts.keepScroll)window.scrollTo(0,0)}
+function renderAll(){if(document.getElementById('view'))render()}
+
+/* pick a question for a track/topic, preferring one not done yet */
+function pickQuestion(track,topic){
+  const byTopic=Number.isInteger(topic)?tracks[track].questions.filter(q=>q.topic===topic):[];
+  const quiz=byTopic.length?byTopic:makeQuiz(track,'기본',null);
+  const done=new Set(state.records.map(r=>r.title));
+  return quiz.find(q=>!done.has(q.title))||quiz[0];
+}
+function reviewQueue(){const t=dateISO();return dueItems().filter(r=>r.date<t)}
+function todayMission(){
+  const {actualIndex,scheduled}=currentReco();
+  const p=planTopic(scheduled?actualIndex:0);
+  return {track:p.track,topic:p.topic,label:p.label,q:pickQuestion(p.track,p.topic),scheduled};
+}
+function startSession(track,topic,{withReview=false}={}){
+  const q=pickQuestion(track,topic);
+  currentTrack=track;
+  session={track,topic,q,recordId:null,review:withReview?reviewQueue()[0]||null:null,feedback:null,first:null};
+  go(session.review?'review':'brief');
+}
+
+/* ---------- shared pieces ---------- */
+const header=(title,{back,right='',close}={})=>`<header class="bar">${back?`<button class="icon" data-act="${back}" aria-label="뒤로">←</button>`:'<span class="icon"></span>'}<h1>${title}</h1>${close?`<button class="icon" data-act="${close}" aria-label="닫기">✕</button>`:`<span class="bar-right">${right}</span>`}</header>`;
+const tabs=active=>`<nav class="tabs" aria-label="메뉴">${[['home','홈'],['box','복습'],['log','기록'],['settings','설정']].map(([k,l])=>`<button data-go="${k}" ${active===k?'aria-current="page"':''}>${l}</button>`).join('')}</nav>`;
+const footer=inner=>`<div class="foot">${inner}</div>`;
+const lab=(t,dot)=>`<p class="lab">${dot?'<i class="dot"></i>':''}${t}</p>`;
+
+/* ---------- views ---------- */
+function vHome(){
+  const done=recordsThisWeek(),goal=selectedDays().length,m=todayMission(),due=reviewQueue(),todayDone=state.records.some(r=>r.date===dateISO()&&!r.historical);
+  const [y,mo,d]=weekStart().split('-').map(Number);
+  const dots=WEEKDAYS.map((_,i)=>{const iso=dateISO(new Date(y,mo-1,d+i));const chosen=selectedDays().includes(i);const did=state.records.some(r=>r.date===iso&&!r.historical);return `<i class="${did?'f':''} ${iso===dateISO()&&!did?'t':''} ${chosen?'':'off'}"></i>`}).join('');
+  const rows=[];
+  if(due.length)rows.push(`<div class="row"><span class="num">01</span><span><b>${esc(due[0].vocab?.[0]||due[0].title)}</b><small>복습 · 힌트 없이 떠올리기</small></span><em>1분</em></div>`);
+  rows.push(`<div class="row"><span class="num">0${rows.length+1}</span><span><b>${esc(m.q.title)}</b><small>미션 · ${esc(FOLDERS[m.track].name)}에서</small></span><em>${minutes()-(due.length?1:0)}분</em></div>`);
+  return `<header class="bar home"><span class="logo">Lopi<span>.</span></span><span class="date">${dateLong()}</span></header>
+  <div class="cols home-cols"><div class="col-a">
+  <section class="pad">
+    <p class="hello">${todayDone?'오늘 미션<br>끝냈어요':m.scheduled?`오늘은<br>${minutes()}분이면 돼요`:'오늘은<br>쉬는 날이에요'}</p>
+    <div class="week"><span class="wd" aria-label="이번 주 ${goal}일 중 ${done}일">${dots}</span>이번 주 ${done} / ${goal}일</div>
+  </section>
+  <section class="pad mission">
+    <p class="lab between"><span>오늘의 미션</span><span>${rows.length}개</span></p>
+    <div>${rows.join('')}</div>
+    <button class="btn1" data-act="start">${todayDone?'한 번 더 하기':'시작하기'}</button>
+  </section></div><div class="col-b">
+  <section class="pad pick">
+    <p class="lab between"><span>직접 고르기</span></p>
+    ${FOLDER_ORDER.map(id=>{const t=tracks[id];const n=new Set(state.records.filter(r=>r.track===id).map(r=>r.title)).size;return `<button class="fs ${FOLDERS[id].cls}" data-folder="${id}"><b>${FOLDERS[id].name}</b><span>${esc(state.levels[id])} · ${n} / ${t.questions.length}<i>→</i></span></button>`}).join('')}
+  </section>
+  ${state.records.some(r=>!r.historical)?`<section class="pad recent"><p class="lab between"><span>최근 미션</span><button class="more" data-go="log">기록 →</button></p>${state.records.filter(r=>!r.historical).slice(0,3).map(r=>`<div class="rec"><b>${esc(r.title)}</b><small>${fmtDate(r.date)} · ${esc(FOLDERS[r.track]?.name||'')}${r.rewrite?' · 다시 씀':''}</small></div>`).join('')}</section>`:''}
+  </div></div>${tabs('home')}`;
+}
+
+function vReview(){
+  const r=session.review;
+  return `${header('복습',{close:'home'})}
+  <div class="progress"><span style="width:20%"></span></div>
+  <main class="pad stack cols"><div class="col-a stack">
+    <p class="meta">${esc(FOLDERS[r.track]?.name||'')} · ${fmtDate(r.date)}</p>
+    <section class="paper"><p class="lab dark">지난번 상황</p><p class="paper-big">${esc(r.title)}</p><p class="paper-sub">${esc(r.prompt)}</p></section></div><div class="col-b stack">
+    <section class="card">
+      ${lab('힌트 없이 떠올려 보세요',true)}
+      <details class="reveal"><summary>표현 보기 <span>▾</span></summary><p class="expr">${(r.vocab||[]).map(esc).join(' · ')||esc(r.minimum)}</p></details>
+    </section></div>
+  </main>
+  ${footer(`<div class="two"><button class="btn2" data-act="review-again">다시 볼게요</button><button class="btn1" data-act="review-ok">떠올렸어요</button></div>`)}`;
+}
+
+function vBrief(){
+  const {q,track}=session,t=tracks[track];
+  const last=state.records.find(r=>r.track===track&&!r.historical&&r.tags?.length);
+  return `${header('오늘의 미션',{back:'home',right:`${minutes()}분`})}
+  <div class="progress"><span style="width:${session.review?40:20}%"></span></div>
+  <main class="pad stack cols"><div class="col-a stack">
+    <p class="meta">${esc(FOLDERS[track].name)} · ${esc(t.topicKo[q.topic]||'')} · ${esc(state.levels[track])}</p>
+    <section class="goal">
+      ${lab('오늘의 목표')}
+      <p class="goal-big">${esc(q.title)}</p>
+      ${last?`<p class="goal-sub"><i class="dot"></i>지난번에 이어서 · ${esc(last.tags[0])}</p>`:''}
+    </section></div><div class="col-b stack">
+    <section class="paper"><p class="lab dark">상황</p><p class="paper-big">${esc(q.context)}</p>
+      ${q.example?`<div class="starter"><span>이렇게 시작해도 돼요</span>${esc(q.example)}</div>`:''}</section>
+    ${track==='business'&&state.settings?.focusField?`<p class="hint">내 업무 · ${esc(state.settings.focusField)} 상황에 맞게 바꿔 써도 돼요</p>`:''}</div>
+  </main>
+  ${footer(`<button class="btn1" data-act="to-answer">답변 쓰기</button>`)}`;
+}
+
+function vAnswer(){
+  const {q}=session;
+  return `${header('답하기',{back:'brief'})}
+  <div class="progress"><span style="width:${session.review?55:45}%"></span></div>
+  <main class="pad stack cols"><div class="col-a stack">
+    <details class="card sum" open><summary><span><small>상황</small><b>${esc(q.title)}</b></span><span class="chev">▾</span></summary><p class="sub">${esc(q.context)}</p></details>${q.example?`<p class="hint">이렇게 시작해도 돼요 · ${esc(q.example)}</p>`:''}</div><div class="col-b stack">
+    <section><label for="answer" class="lab between strong"><span>내 답변</span><span>영어로 편하게</span></label>
+    <textarea id="answer" rows="7" placeholder="틀려도 괜찮아요. 내 말로 써 보세요.">${esc(session.draft||'')}</textarea></section></div>
+  </main>
+  ${footer(`<button class="btn1" data-act="submit">피드백 받기</button>`)}`;
+}
+
+function analyse(q,a){
+  const score=scoreAnswer(q,a),tags=autoTags(q,a),min=makeMin(q,a),low=a.toLowerCase(),notes=[];
+  if(currentTrack==='business'&&/\b(so+|really|very|terribly|extremely)\s+(so\s+)?sorry\b|\bsorry\b[^.]*\bsorry\b/.test(low))notes.push('사과는 한 번이면 충분해요. so sorry처럼 강조하면 업무 메일에서는 오히려 불안하게 들릴 수 있어요.');
+  if(currentTrack==='business'&&/\b(totally|completely|all)\s+my fault\b|\bi (don't|dont|do not) know what happened\b/.test(low))notes.push('모든 책임을 떠안거나 원인을 모른다고 말하기보다, 무엇을 찾았고 어떻게 고칠지를 말하면 더 신뢰를 줘요.');
+  if(notes.length&&!tags.includes('register · 어휘 선택'))tags.push('register · 어휘 선택');
+  const strip=x=>x.trim().replace(/\s+/g,' ').replace(/[.!?]+$/,'');
+  const fixed=strip(min)!==strip(a);
+  const target=(q.answer||'').toLowerCase();
+  const good=[];
+  if(target&&low.includes(target))good.push(`핵심 표현 ${q.answer}를 넣었어요.`);
+  if(!fixed)good.push('문법상 고칠 곳이 없어요.');
+  return {score,tags,min,fixed,notes,good,alt:q.alt||min,nuance:q.note||''};
+}
+
+function vFeedback(){
+  const {q,feedback:f,first}=session,isRe=!!session.second;
+  const ans=isRe?session.second:first;
+  return `${header('피드백',{back:'answer'})}
+  <div class="progress"><span style="width:${session.review?75:70}%"></span></div>
+  <main class="pad stack cols"><div class="col-a stack">
+    <section>${lab(isRe?'다시 쓴 답':'내 답변')}<p class="mine">${esc(ans)}</p></section>
+    ${f.good.length?`<section class="card"><p class="pill">잘된 점</p><p class="body">${f.good.map(esc).join(' ')}</p></section>`:''}</div><div class="col-b stack">
+    <section class="card">
+      ${lab('다듬을 점',true)}
+      ${f.fixed?`<p class="strike">${esc(ans)}</p><p class="fix">${esc(f.min)}</p>`:''}
+      ${f.notes.length?`<p class="body">${f.notes.map(esc).join(' ')}</p>`:''}
+      ${!f.fixed&&!f.notes.length?`<p class="body">아래 표현과 비교해서 말투를 한 번 더 다듬어 보세요.</p>`:''}
+    </section>
+    <details class="card plain"><summary>이렇게도 말할 수 있어요 <span>▾</span></summary><p class="fix sm">${esc(f.alt)}</p>${f.nuance?`<p class="sub">${esc(f.nuance)}</p>`:''}</details></div>
+  </main>
+  ${footer(`<div class="two"><button class="btn2" data-act="to-rewrite">다시 써보기</button><button class="btn1" data-act="finish">미션 마치기</button></div>`)}`;
+}
+
+function vRewrite(){
+  const {feedback:f,first}=session;
+  const focus=f.notes[0]||(f.fixed?'고친 부분을 살려서 내 말로 다시 써 보세요.':'대안 표현을 참고해서 말투를 다듬어 보세요.');
+  return `${header('다시 써보기',{back:'feedback',right:'2번째'})}
+  <div class="progress"><span style="width:${session.review?85:82}%"></span></div>
+  <main class="pad stack cols"><div class="col-a stack">
+    <section class="card">${lab('다듬을 점',true)}<p class="focus">${esc(focus)}</p>
+      <p class="first"><span>첫 답</span>${esc(first)}</p></section></div><div class="col-b stack">
+    <section><label for="rewrite" class="lab between strong"><span>고친 답</span></label>
+    <textarea id="rewrite" rows="6">${esc(session.second||first)}</textarea>
+    <p class="hint">첫 답과 비교는 기록에서 볼 수 있어요</p></section></div>
+  </main>
+  ${footer(`<div class="two"><button class="btn2" data-act="finish">그만 쓰기</button><button class="btn1" data-act="resubmit">다시 피드백 받기</button></div>`)}`;
+}
+
+function vDone(){
+  const r=state.records.find(x=>x.id===session.recordId);
+  const final=r.rewrite||(session.feedback.fixed?session.feedback.min:r.answer);
+  const good=session.feedback.good[0]||'끝까지 내 말로 써 봤어요.';
+  const changed=r.rewrite?'첫 답 → 다시 쓴 답':session.feedback.fixed?'문법 · 표기 다듬음':'';
+  return `<header class="bar"><span class="icon"></span><h1></h1><button class="icon" data-act="home" aria-label="닫기">✕</button></header>
+  <main class="pad stack">
+    <section class="paper done">
+      <p class="lab dark between"><span>오늘 미션 끝</span><span>${esc(FOLDERS[r.track]?.name||'')}</span></p>
+      <p class="quote">“${esc(final)}”</p>
+      <div class="facts"><span class="pill dark">잘된 점</span><span>${esc(good)}</span>${changed?`<span class="k">바뀐 것</span><span>${esc(changed)}</span>`:''}</div>
+    </section>
+  </main>
+  ${r.score!==null&&r.score<80&&(r.vocab||[]).length?`<div class="toast-inline" role="status"><b>복습에 추가됐어요</b> <span>· ${(r.vocab||[]).slice(0,2).map(esc).join(' · ')}</span></div>`:''}
+  ${footer(`<div class="two"><button class="btn2" data-go="log">기록</button><button class="btn1" data-act="home">홈으로</button></div>`,true)}`;
+}
+
+function vFolder(){
+  const id=pickTrack,t=tracks[id];
+  return `${header(FOLDERS[id].name,{back:'home'})}
+  <main class="pad stack">
+    <div class="levels" role="radiogroup" aria-label="레벨">${t.levels.map(([c,l])=>`<button role="radio" aria-checked="${state.levels[id]===c}" data-level="${c}"><b>${c}</b><span>${esc(l)}</span></button>`).join('')}</div>
+    <div class="topics grid">${t.topicKo.map((label,i)=>{const n=t.questions.filter(q=>q.topic===i).length;return `<button class="topic" data-topic="${i}" ${n?'':'disabled'}><span class="num">${String(i+1).padStart(2,'0')}</span><span><b>${esc(label)}</b><small>${n?`미션 ${n}개`:'준비 중'}</small></span><i>→</i></button>`}).join('')}</div>
+  </main>${tabs('home')}`;
+}
+
+function vBox(){
+  const due=dueItems(),phrases=new Map();state.records.forEach(r=>(r.vocab||[]).forEach(v=>{if(!phrases.has(v))phrases.set(v,r)}));
+  const list=boxTab==='due'?(due.length?due.map(r=>`<article class="card item"><p class="meta">${esc(FOLDERS[r.track]?.name||'')} · ${fmtDate(r.date)}</p><b>${esc(r.title)}</b><p class="expr">${(r.vocab||[]).map(esc).join(' · ')}</p>
+      <details><summary>내 답과 고친 답 보기</summary><p class="sub"><b>내 답</b> ${esc(r.answer)}<br><b>고친 답</b> ${esc(r.rewrite||r.minimum)}<br><b>대안</b> ${esc(r.alternative)}</p></details>
+      <button class="btn2 sm" data-reviewed="${esc(r.id)}">복습 끝</button></article>`).join(''):`<p class="empty">지금 복습할 표현이 없어요.<br>미션을 하면 다시 볼 표현이 여기에 모여요.</p>`)
+    :(phrases.size?[...phrases.entries()].map(([v,r])=>`<article class="card item"><b class="en">${esc(v)}</b><p class="sub">${esc(r.title)}</p><p class="meta">${esc(FOLDERS[r.track]?.name||'')} · ${fmtDate(r.date)}</p></article>`).join(''):`<p class="empty">아직 모은 표현이 없어요.</p>`);
+  return `${header('복습')}<main class="pad stack"><div class="seg">${[['due',`복습할 것 ${due.length}`],['all',`모은 표현 ${phrases.size}`]].map(([k,l])=>`<button data-box="${k}" aria-pressed="${boxTab===k}">${l}</button>`).join('')}</div><div class="grid">${list}</div></main>${tabs('box')}`;
+}
+
+function vLog(){
+  const recs=state.records;
+  return `${header('기록')}<main class="pad stack"><div class="grid">${recs.length?recs.map(r=>`<details class="card item log"><summary><span class="meta">${fmtDate(r.date)} · ${esc(r.historical?'기존 기록':FOLDERS[r.track]?.name||'')}</span><b>${esc(r.title)}</b></summary>
+    <p class="sub"><b>첫 답</b> ${esc(r.answer)}</p>${r.rewrite?`<p class="sub"><b>다시 쓴 답</b> ${esc(r.rewrite)}</p>`:''}<p class="sub"><b>고친 답</b> ${esc(r.minimum)}</p><p class="sub"><b>대안</b> ${esc(r.alternative)}</p></details>`).join(''):`<p class="empty">아직 기록이 없어요. 오늘의 미션부터 시작해 보세요.</p>`}</div></main>${tabs('log')}`;
+}
+
+function vSettings(){
+  const s=state.settings||{days:DEFAULT_DAYS,minutes:10,focusField:''};
+  return `${header('설정')}<main class="pad stack grid set-grid">
+    <section class="card"><p class="lab">요일</p><div class="chips" id="days">${WEEKDAYS.map((d,i)=>`<button role="checkbox" aria-checked="${s.days.includes(i)}" data-day="${i}">${d}</button>`).join('')}</div>
+      <p class="lab mt">하루 시간</p><div class="chips">${[10,15,20].map(n=>`<button role="radio" aria-checked="${s.minutes===n}" data-min="${n}">${n}분</button>`).join('')}</div>
+      <p class="lab mt">레벨</p>${FOLDER_ORDER.map(id=>`<label class="sel"><span>${FOLDERS[id].name}</span><select data-lv="${id}">${tracks[id].levels.map(([c,l])=>`<option value="${c}" ${state.levels[id]===c?'selected':''}>${c} · ${esc(l)}</option>`).join('')}</select></label>`).join('')}
+      <label class="sel col"><span>내 업무 분야 (선택)</span><input id="field" maxlength="80" value="${esc(s.focusField||'')}" placeholder="비워 두면 일반 업무 상황으로 보여줘요"></label>
+      <button class="btn2" data-act="save-settings">저장</button></section>
+    <section class="card"><p class="lab">기록 옮기기</p><p class="sub" id="sum">총 ${state.records.length}개 기록 · 표현 ${new Set(state.records.flatMap(r=>r.vocab||[])).size}개</p>
+      <div class="two"><button class="btn2" data-act="md">Markdown 복사</button><button class="btn2" data-act="json">JSON 내려받기</button></div>
+      <label class="btn2 file">JSON 불러오기<input type="file" accept="application/json,.json" id="import"></label></section>
+    <section class="card"><p class="lab">개인정보</p><p class="sub">로그인도 서버도 없어요. 기록은 이 브라우저에만, 암호화되지 않은 채로 저장돼요. 기기를 같이 쓴다면 민감한 내용은 쓰지 마세요.</p>
+      <button class="btn2 danger" data-act="clear">이 기기에서 기록 지우기</button></section>
+  </main>${tabs('settings')}`;
+}
+
+function vSetup(){
+  const step=session?.setupStep||1;
+  const s=state.settings||{days:DEFAULT_DAYS,minutes:10,focusField:''};
+  const body=step===1?`<h2>어느 정도 하세요?</h2><p class="sub">대충 골라도 돼요. 미션을 하면서 언제든 바꿀 수 있어요.</p>${FOLDER_ORDER.map(id=>`<label class="sel"><span>${FOLDERS[id].name}</span><select data-lv="${id}">${tracks[id].levels.map(([c,l])=>`<option value="${c}" ${state.levels[id]===c?'selected':''}>${c} · ${esc(l)}</option>`).join('')}</select></label>`).join('')}`
+   :step===2?`<h2>업무 예시에 넣을 분야가 있나요?</h2><p class="sub">선택이에요. 비워 두면 일반 업무 상황으로 보여줘요.</p><label class="sel col"><span>내 업무 분야</span><input id="field" maxlength="80" value="${esc(s.focusField||'')}" placeholder="예: 마케팅, 개발, 디자인"></label>`
+   :`<h2>언제, 얼마나 할까요?</h2><p class="sub">기록은 이 브라우저에만 저장돼요.</p><p class="lab mt">요일</p><div class="chips" id="days">${WEEKDAYS.map((d,i)=>`<button role="checkbox" aria-checked="${s.days.includes(i)}" data-day="${i}">${d}</button>`).join('')}</div><p class="lab mt">하루 시간</p><div class="chips">${[10,15,20].map(n=>`<button role="radio" aria-checked="${s.minutes===n}" data-min="${n}">${n}분</button>`).join('')}</div>`;
+  return `<header class="bar home"><span class="logo">Lopi<span>.</span></span><span class="date">${step} / 3</span></header>
+  <div class="progress"><span style="width:${step/3*100}%"></span></div>
+  <main class="pad stack setup">${body}</main>
+  ${footer(`<div class="two">${step>1?'<button class="btn2" data-act="setup-back">이전</button>':'<button class="btn2" data-act="setup-skip">나중에</button>'}<button class="btn1" data-act="${step<3?'setup-next':'setup-save'}">${step<3?'다음':'시작하기'}</button></div>`)}`;
+}
+
+const VIEWS={home:vHome,review:vReview,brief:vBrief,answer:vAnswer,feedback:vFeedback,rewrite:vRewrite,done:vDone,folder:vFolder,box:vBox,log:vLog,settings:vSettings,setup:vSetup};
+const TAB_OF={home:'home',folder:'home',box:'box',log:'log',settings:'settings'};
+function renderSide(){const el=$('#side');if(!el)return;const cur=TAB_OF[view]||(view==='setup'?'':'home');
+  el.hidden=view==='setup';
+  el.innerHTML=`<span class="logo">Lopi<span>.</span></span><p class="side-date">${dateLong()}</p><nav aria-label="메뉴">${[['home','홈'],['box','복습'],['log','기록'],['settings','설정']].map(([k,l])=>`<button data-go="${k}" ${cur===k?'aria-current="page"':''}>${l}${k==='box'&&reviewQueue().length?`<em>${reviewQueue().length}</em>`:''}</button>`).join('')}</nav><p class="side-note">로그인 없이 이 브라우저에만 저장돼요.</p>`}
+function render(){renderSide();const v=$('#view');v.innerHTML=VIEWS[view]();v.dataset.view=view;const t=v.querySelector('textarea');if(t&&(view==='answer'||view==='rewrite'))setTimeout(()=>t.focus({preventScroll:true}),50)}
+
+/* ---------- settings form helpers ---------- */
+function readForm(){
+  const root=$('#view'),s={...(state.settings||{days:DEFAULT_DAYS,minutes:10,focusField:''})};
+  const dayBtns=root.querySelectorAll('[data-day]');if(dayBtns.length)s.days=[...dayBtns].filter(b=>b.getAttribute('aria-checked')==='true').map(b=>Number(b.dataset.day));
+  const m=root.querySelector('[data-min][aria-checked="true"]');if(m)s.minutes=Number(m.dataset.min);
+  const f=root.querySelector('#field');if(f)s.focusField=f.value.trim().slice(0,80);
+  root.querySelectorAll('[data-lv]').forEach(x=>state.levels[x.dataset.lv]=x.value);
+  return s;
+}
+function commitSettings(s,{skipped=false}={}){state.settings={completed:true,skipped,minutes:s.minutes||10,practice:'chat',focusField:s.focusField||'',interests:[],days:s.days?.length?s.days:DEFAULT_DAYS};save()}
+
+/* ---------- actions ---------- */
+function saveRecord(a,f){
+  const q=session.q;
+  const r={id:crypto.randomUUID?.()||String(Date.now()),date:dateISO(),track:session.track,level:state.levels[session.track],title:q.title,prompt:q.context,answer:a,score:f.score,minimum:f.min,alternative:f.alt,nuance:[...f.notes,f.nuance].filter(Boolean).join(' '),tags:f.tags,vocab:q.vocab||[],rewrite:'',historical:false,reviewed:false};
+  state.records.unshift(r);session.recordId=r.id;save();
+}
+const ACTS={
+  home:()=>{session=null;go('home')},
+  start:()=>{const m=todayMission();startSession(m.track,m.topic,{withReview:reviewQueue().length>0})},
+  'review-ok':()=>{const r=state.records.find(x=>x.id===session.review.id);if(r){r.reviewed=true;save()}toast('✓ 복습 끝 · 힌트 없이 떠올렸어요');go('brief')},
+  'review-again':()=>{toast('다음에 한 번 더 볼게요');go('brief')},
+  brief:()=>go('brief'),
+  'to-answer':()=>go('answer'),
+  answer:()=>{session.draft=session.first||session.draft;go('answer')},
+  submit:()=>{const a=$('#answer').value.trim();if(!a){toast('답변을 먼저 적어 주세요');return}session.first=a;session.second=null;currentTrack=session.track;session.feedback=analyse(session.q,a);if(session.recordId){const r=state.records.find(x=>x.id===session.recordId);if(r){Object.assign(r,{answer:a,score:session.feedback.score,minimum:session.feedback.min,tags:session.feedback.tags,rewrite:''});save()}}else saveRecord(a,session.feedback);go('feedback')},
+  feedback:()=>go('feedback'),
+  'to-rewrite':()=>go('rewrite'),
+  resubmit:()=>{const a=$('#rewrite').value.trim();if(!a){toast('고친 답을 적어 주세요');return}session.second=a;currentTrack=session.track;session.feedback=analyse(session.q,a);const r=state.records.find(x=>x.id===session.recordId);if(r){r.rewrite=a;r.score=Math.max(r.score??0,session.feedback.score);save()}go('feedback')},
+  finish:()=>{if(view==='rewrite'){const v=$('#rewrite').value.trim();const r=state.records.find(x=>x.id===session.recordId);if(r&&v&&v!==session.first){r.rewrite=v;save()}}go('done')},
+  'save-settings':()=>{const s=readForm();if(!s.days.length){toast('요일을 하루 이상 골라 주세요');return}commitSettings(s);toast('저장했어요')},
+  md:async()=>{const text=toMarkdown();try{await navigator.clipboard.writeText(text)}catch(e){const ta=document.createElement('textarea');ta.value=text;document.body.append(ta);ta.select();document.execCommand('copy');ta.remove()}toast('Markdown을 복사했어요')},
+  json:()=>exportJson(),
+  clear:()=>{if(confirm('이 브라우저의 기록과 설정을 모두 지울까요? 되돌릴 수 없어요.')){localStorage.removeItem(KEY);state=structuredClone(seed);session={setupStep:1};go('setup');toast('이 기기의 기록을 지웠어요')}},
+  'setup-next':()=>{const s=readForm();state.settings={...s,completed:false};session.setupStep++;render()},
+  'setup-back':()=>{const s=readForm();state.settings={...s,completed:false};session.setupStep--;render()},
+  'setup-skip':()=>{commitSettings({days:DEFAULT_DAYS,minutes:10,focusField:''},{skipped:true});session=null;go('home')},
+  'setup-save':()=>{const s=readForm();if(!s.days.length){toast('요일을 하루 이상 골라 주세요');return}commitSettings(s);session=null;go('home');toast('준비됐어요. 오늘의 미션부터 해 볼까요?')},
+};
+
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-act],[data-go],[data-folder],[data-topic],[data-level],[data-box],[data-reviewed],[data-day],[data-min]');if(!el)return;
+  const d=el.dataset;
+  if(d.act&&ACTS[d.act]){if(view==='answer'&&$('#answer'))session.draft=$('#answer').value;ACTS[d.act]();return}
+  if(d.go){session=null;go(d.go);return}
+  if(d.folder){pickTrack=d.folder;go('folder');return}
+  if(d.topic){startSession(pickTrack,Number(d.topic));return}
+  if(d.level){state.levels[pickTrack]=d.level;save();return}
+  if(d.box){boxTab=d.box;render();return}
+  if(d.reviewed){const r=state.records.find(x=>x.id===d.reviewed);if(r){r.reviewed=true;save();toast('복습 끝으로 표시했어요')}return}
+  if(d.day){el.setAttribute('aria-checked',el.getAttribute('aria-checked')==='true'?'false':'true');return}
+  if(d.min){el.parentElement.querySelectorAll('[data-min]').forEach(b=>b.setAttribute('aria-checked',b===el?'true':'false'));return}
+});
+document.addEventListener('change',e=>{if(e.target.id==='import'&&e.target.files[0])importJson(e.target.files[0])});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&['brief','answer','review'].includes(view))ACTS.home()});
+
+if(!state.settings?.completed){session={setupStep:1};view='setup'}
+render();
+
 })();
